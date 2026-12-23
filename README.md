@@ -4,11 +4,90 @@
 
 說明用中文，專有名詞保留英文，方便銜接英文課本和考試。
 
-## 適合誰
+## 怎麼使用這個 repo
 
-已經會 C++ 的基本語法：變數、迴圈、function、`string`、array、pointer。
+### 1. 下載到自己的電腦
 
-學過 Java 或 Python 會更輕鬆，教程隨時會對照，特別標出「看起來一樣，其實不同」的地方。
+用 git：
+
+```bash
+git clone https://github.com/0309Baron/cpp-oop-tutorial.git
+cd cpp-oop-tutorial
+```
+
+沒有 git 的話，按這個頁面上方綠色的 **Code** → **Download ZIP**，解壓縮後在該資料夾開啟終端機。
+
+### 2. 確認有 C++ 編譯器
+
+```bash
+g++ --version
+```
+
+有印出版本就可以往下走（需要支援 C++17，g++ 8 以上即可）。如果找不到指令：
+
+| 系統 | 安裝方式 |
+|---|---|
+| Windows | 安裝 [MSYS2](https://www.msys2.org/)，在它的 UCRT64 終端機執行 `pacman -S mingw-w64-ucrt-x86_64-gcc`，再把 `C:\msys64\ucrt64\bin` 加入 PATH |
+| macOS | 執行 `xcode-select --install` |
+| Ubuntu / WSL | 執行 `sudo apt install g++ make` |
+
+### 3. 跑第一個範例
+
+```bash
+g++ -std=c++17 -Wall -Wextra 01-class-and-object/01_first_class.cpp -o demo
+./demo
+```
+
+（在 Windows 的命令提示字元 cmd 裡，第二行改成 `demo`。）
+
+看到這個結果就成功了：
+
+```text
+RawAccount balance: -99999
+Bob: 150
+withdraw(1000) rejected
+Bob: 150
+```
+
+想跑其他範例，換掉 `.cpp` 的路徑就好。只有兩個地方是多個檔案組成一個程式，要一起編譯：
+
+```bash
+g++ -std=c++17 01-class-and-object/split/main.cpp 01-class-and-object/split/BankAccount.cpp -o demo
+g++ -std=c++17 10-final-project/main.cpp 10-final-project/Asset.cpp 10-final-project/Portfolio.cpp -o demo
+```
+
+有 `make` 的話，可以一次跑完全部：
+
+```bash
+make run      # 編譯並依序執行所有範例
+make clean    # 刪除編譯結果
+```
+
+> 使用 Visual Studio（MSVC）時，請加上 `/std:c++17 /utf-8`，否則中文註解可能造成編譯問題。
+
+### 4. 怎麼讀
+
+每一章是一個資料夾，裡面有：
+
+- `README.md`：講解，在 GitHub 上點進資料夾就會直接顯示
+- `01_xxx.cpp`、`02_xxx.cpp`：講解裡用到的完整範例
+
+建議的步驟：
+
+1. 讀該章的 `README.md`
+2. 編譯並執行對應的 `.cpp`，和講解裡的結果對照
+3. 打開 `.cpp`，如果有標著 `// compile error` 的程式碼，取消註解再編譯，看編譯器會說什麼
+4. 忘記語法時，查 [Cheatsheet](CHEATSHEET.md)
+
+依你的情況選擇路線：
+
+| 情況 | 讀哪些 |
+|---|---|
+| 從頭學 | Ch1 → Ch10 照順序 |
+| 時間不多 | Ch1、2、3、6、7，這是 OOP 的主幹 |
+| 考前複習 | [Cheatsheet](CHEATSHEET.md)，再看 Ch1、2、3、7、8 最後的「常見錯誤」 |
+
+Ch4 最難，第一次讀只要記住 Rule of Zero 就可以往下走。
 
 ## 目錄
 
@@ -26,28 +105,11 @@
 | [Ch10 Final Project](10-final-project/README.md) | 投資組合系統，整合所有觀念 |
 | [Cheatsheet](CHEATSHEET.md) | 語法範本、C++ / Java / Python 對照、常見錯誤訊息 |
 
-建議照順序讀。時間不夠的話，先讀 Ch1、Ch2、Ch3、Ch6、Ch7，這是 OOP 的主幹。Ch4 最難，第一次讀只要記住 Rule of Zero 就可以往下走。
+## 適合誰
 
-## 執行範例
+已經會 C++ 的基本語法：變數、迴圈、function、`string`、array、pointer。
 
-需要支援 C++17 的編譯器。
-
-除了 `01-class-and-object/split/` 和 `10-final-project/`，每個 `.cpp` 都是獨立的程式，可以單獨編譯：
-
-```bash
-g++ -std=c++17 -Wall -Wextra 07-polymorphism/01_virtual.cpp -o demo
-./demo
-```
-
-有 `make` 的話：
-
-```bash
-make          # 編譯全部，放在 build/
-make run      # 編譯並依序執行全部
-make clean    # 刪除 build/
-```
-
-使用 Visual Studio（MSVC）時，請加上 `/std:c++17 /utf-8`，否則中文註解可能造成編譯問題。
+學過 Java 或 Python 會更輕鬆，教程隨時會對照，特別標出「看起來一樣，其實不同」的地方。
 
 ## 四個核心觀念
 
