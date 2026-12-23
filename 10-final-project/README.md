@@ -2,6 +2,12 @@
 
 把前面九章的觀念放進一個完整的小程式：一個 `Portfolio` 裡有現金、股票、債券，可以計算總市值、年收入和管理費。
 
+**讀完這一章，你能夠：**
+
+- 看懂多個 class 如何合作
+- 說明每個設計決定的理由
+- 在不修改既有程式碼的情況下擴充功能
+
 ## 設計
 
 ```mermaid
@@ -100,6 +106,54 @@ error: duplicate asset: Cash
 **新增一種 `Fund` 要改哪裡？** 只要寫一個繼承 `Asset` 的 class，`Portfolio` 一行都不用動。這就是 **Open/Closed Principle**：對擴充開放，對修改封閉。
 
 > 這是教學用的簡化模型。真實系統通常不會用 `double` 存金額，因為有 rounding error，而債券市值也會隨利率變動。
+
+## 練習
+
+### 觀念題
+
+如果把 `Portfolio` 的 `assets_` 從 `std::vector<std::unique_ptr<Asset>>` 改成 `std::vector<Asset>`，會發生什麼事？
+
+<details>
+<summary>看答案</summary>
+
+`Asset` 是 abstract class，不能建立 object，所以會 compile error。就算它不是 abstract，存進去時也會發生 object slicing，`Stock` 和 `Bond` 的資料都會遺失。
+
+</details>
+
+### 實作題
+
+新增一種資產 `Fund`（基金），有市值、殖利率（yield rate）和內扣費用率（expense ratio），年收入是 `市值 × (殖利率 - 費用率)`。
+
+限制：**不能修改** `Asset.h`、`Asset.cpp`、`Portfolio.h`、`Portfolio.cpp`。
+
+用這段程式測試：
+
+```cpp
+int main() {
+    std::cout << std::fixed << std::setprecision(2);
+    Portfolio p("Amy", std::make_unique<FlatFee>(100));
+    p.add(std::make_unique<Cash>(1000));
+    p.add(std::make_unique<Fund>("GLOBAL", 20000, 0.04, 0.01));
+    std::cout << p;
+}
+```
+
+預期結果：
+
+```text
+Portfolio of Amy
+  Cash   Cash           1000.00      0.00
+  Fund   GLOBAL        20000.00    600.00
+  value 21000.00, income 600.00, fee 100.00
+```
+
+在 repo 的根目錄編譯解答：
+
+```bash
+g++ -std=c++17 solutions/10_fund.cpp 10-final-project/Asset.cpp 10-final-project/Portfolio.cpp -o demo
+```
+
+參考解答：[`10_fund.cpp`](../solutions/10_fund.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

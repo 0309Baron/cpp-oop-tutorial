@@ -4,6 +4,12 @@
 
 以下都在 `<memory>` 裡。
 
+**讀完這一章，你能夠：**
+
+- 依照 ownership 選擇適合的 smart pointer
+- 用 `std::move` 轉移 `unique_ptr`
+- 用 composition 取代不必要的 inheritance
+
 ## 1. `std::unique_ptr`
 
 範例：[`01_unique_ptr.cpp`](01_unique_ptr.cpp)
@@ -106,6 +112,56 @@ normal:  150
 | `std::move` 之後繼續使用原本的 `unique_ptr` | 它已經是 null，dereference 是 undefined behavior |
 | 對 `p.get()` 的結果呼叫 `delete` | double free |
 | 到處都用 `shared_ptr` | ownership 變得不清楚，也有額外成本 |
+
+## 練習
+
+### 觀念題
+
+下列情況各該用什麼？從 `unique_ptr`、`shared_ptr`、`weak_ptr`、reference 中選擇。
+
+1. 一個 `Game` 擁有許多 `Enemy`，`Game` 結束時全部消失
+2. 一個 function 只需要讀取 `Enemy` 的血量
+3. 同一張圖片被多個 `Enemy` 共用，沒人用時才釋放
+4. `Enemy` 要記住目前追蹤的 `Player`，但 `Player` 可能先離開（`Player` 由 `shared_ptr` 管理）
+
+<details>
+<summary>看答案</summary>
+
+1. `unique_ptr`：擁有者只有 `Game`，例如 `std::vector<std::unique_ptr<Enemy>>`
+2. `const Enemy&`：只是使用，和 ownership 無關
+3. `shared_ptr`：真的有多個擁有者
+4. `weak_ptr`：只觀察，不影響 `Player` 的壽命，使用前用 `lock()` 確認還在
+
+</details>
+
+### 實作題
+
+寫一個可以替換輸出格式的 `Logger`：
+
+- Abstract class `Formatter`，有 `format(message)`
+- `PlainFormatter`：原樣輸出
+- `TagFormatter`：在前面加上標籤，例如 `[WARN] disk almost full`
+- `Logger` 擁有一個 `Formatter`，可以用 `setFormatter` 替換
+
+用這段程式測試：
+
+```cpp
+int main() {
+    Logger logger(std::make_unique<PlainFormatter>());
+    logger.log("server started");
+    logger.setFormatter(std::make_unique<TagFormatter>("WARN"));
+    logger.log("disk almost full");
+}
+```
+
+預期結果：
+
+```text
+server started
+[WARN] disk almost full
+```
+
+參考解答：[`08_logger.cpp`](../solutions/08_logger.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

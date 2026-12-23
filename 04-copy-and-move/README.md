@@ -1,10 +1,17 @@
 # Ch4 Copy 與 Move
 
-這是整份教程最難、也最有 C++ 特色的一章，Java 和 Python 都沒有對應的東西。先記住結論：
+這一章處理 C++ 特有的問題：object 被複製時，它擁有的資源該怎麼辦？內容是整份教材最難的，先看結論：
 
 > **平常寫 class 用 `std::vector`、`std::string`、smart pointer 存資料，這章的五個特殊 function 你一個都不用寫（Rule of Zero）。**
 
-不過 Rule of Three 是考試和面試的常客，而且要懂它，才知道標準函式庫幫你做了什麼。
+那為什麼還要學？因為自己寫過一次，才會明白標準函式庫幫你處理了什麼，也才看得懂直接管理 memory 的程式碼。
+
+**讀完這一章，你能夠：**
+
+- 解釋 shallow copy 為什麼會出問題
+- 寫出正確的 copy constructor 和 copy assignment
+- 說明 move 和 copy 的差別
+- 知道什麼時候一個都不用寫（Rule of Zero）
 
 ## 1. Shallow copy 的問題
 
@@ -139,6 +146,73 @@ Connection& operator=(const Connection&) = delete;
 | Member 都是 `int`、`string`、`vector`、smart pointer | **Rule of Zero**，什麼都不寫 |
 | 必須自己管理 raw resource | **Rule of Five**，全部都寫 |
 | 這個 object 不該被複製 | copy 的兩個 function 設為 `= delete` |
+
+## 練習
+
+### 觀念題
+
+假設 `Data` 的五個特殊 function 都有寫，標示的四行分別呼叫哪一個？
+
+```cpp
+Data a;
+Data b = a;               // (1)
+Data c = std::move(a);    // (2)
+b = c;                    // (3)
+b = std::move(c);         // (4)
+```
+
+<details>
+<summary>看答案</summary>
+
+1. Copy constructor：`b` 剛誕生
+2. Move constructor：`c` 剛誕生，而且來源用 `std::move` 標記
+3. Copy assignment：`b` 早就存在
+4. Move assignment：`b` 早就存在，而且來源用 `std::move` 標記
+
+判斷方法：先看左邊是不是剛誕生（constructor 或 assignment），再看右邊能不能搬走（move 或 copy）。
+
+</details>
+
+### 實作題
+
+寫一個 `Text` class，用 `char*` 儲存自己的一份字串：
+
+1. 完成 destructor、copy constructor、copy assignment（Rule of Three）
+2. 提供 `setFirst(char c)` 修改第一個字元，`get()` 取得內容
+3. 確認修改副本不會影響原本的 object
+4. 再寫一個 `SimpleText`，改用 `std::string` 儲存，比較兩者的程式碼長度
+
+測試程式裡的 `test<T>()` 是 function template，Ch9 會介紹。現在只要知道它讓兩個 class 共用同一段測試。
+
+用這段程式測試：
+
+```cpp
+// 兩個 class 的 interface 相同，可以用同一段程式測試（template 在 Ch9 介紹）
+template <typename T>
+void test() {
+    T a("cat");
+    T b = a;  // copy constructor
+    b.setFirst('b');
+    T c("");
+    c = a;  // copy assignment
+    c.setFirst('h');
+    std::cout << a.get() << " " << b.get() << " " << c.get() << "\n";
+}
+
+int main() {
+    test<Text>();
+    test<SimpleText>();
+}
+```
+
+預期結果：
+
+```text
+cat bat hat
+cat bat hat
+```
+
+參考解答：[`04_text.cpp`](../solutions/04_text.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

@@ -2,6 +2,12 @@
 
 **Polymorphism** 讓同一行程式 `shape->area()`，依照 object 的實際型別執行不同的行為。新增一種 `Shape` 時，使用它的程式碼完全不用改。
 
+**讀完這一章，你能夠：**
+
+- 用 `virtual` 和 `override` 寫出 polymorphism
+- 設計 abstract class
+- 避開 object slicing 和缺少 virtual destructor 的問題
+
 ## 1. `virtual` 與 `override`
 
 範例：[`01_virtual.cpp`](01_virtual.cpp)
@@ -145,6 +151,72 @@ Meow
 | Base class 忘了寫 `virtual` | 永遠呼叫 base 的版本 |
 | 在 constructor 或 destructor 裡呼叫 virtual function | 不會跑到 derived 的版本，因為那時 derived 的部分還沒建立或已經消失 |
 | Override 時改了 default argument | default argument 看的是變數型別，會拿到 base 的值 |
+
+## 練習
+
+### 觀念題
+
+這段程式想印出 `Meow`，結果印出 `...`。請找出所有問題。
+
+```cpp
+class Animal {
+public:
+    virtual void speak() const { std::cout << "...\n"; }
+};
+
+class Cat : public Animal {
+public:
+    void speak() { std::cout << "Meow\n"; }
+};
+
+void talk(Animal a) { a.speak(); }
+
+int main() {
+    Cat c;
+    talk(c);
+}
+```
+
+<details>
+<summary>看答案</summary>
+
+1. `Cat::speak()` 少了 `const`，所以它不是 override，而是另一個 function。只要寫 `override`，編譯器就會直接報錯。
+2. `talk` 用 pass by value，發生 object slicing，應該改成 `const Animal&`。
+3. `Animal` 沒有 virtual destructor。這段程式不會因此出錯，但之後用 `Animal*` 刪除 `Cat` 時就是 undefined behavior。
+
+只修正其中一個，結果仍然是 `...`，前兩個必須一起改。
+
+</details>
+
+### 實作題
+
+設計一個通知系統：
+
+- Abstract class `Notifier`，有一個 pure virtual function `send(message)`
+- `EmailNotifier`（儲存 email）和 `SmsNotifier`（儲存電話，只送出前 10 個字元）
+- `sendAll(notifiers, message)`：把訊息送給所有 `Notifier`
+
+完成後想一想：如果要新增 `PushNotifier`，`sendAll` 需要修改嗎？
+
+用這段程式測試：
+
+```cpp
+int main() {
+    std::vector<std::unique_ptr<Notifier>> notifiers;
+    notifiers.push_back(std::make_unique<EmailNotifier>("amy@example.com"));
+    notifiers.push_back(std::make_unique<SmsNotifier>("555-0100"));
+    sendAll(notifiers, "Class starts at 9:00");
+}
+```
+
+預期結果：
+
+```text
+[email to amy@example.com] Class starts at 9:00
+[sms to 555-0100] Class star
+```
+
+參考解答：[`07_notifier.cpp`](../solutions/07_notifier.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

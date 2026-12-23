@@ -2,6 +2,12 @@
 
 **Constructor** 在 object 誕生時自動執行，負責讓 object 一出生就處於合理狀態。**Destructor** 在 object 消失時自動執行，負責善後。
 
+**讀完這一章，你能夠：**
+
+- 寫出 constructor，並使用 member initializer list
+- 說出 object 何時建立、何時消失
+- 用 RAII 管理需要釋放的資源
+
 ## 1. Constructor
 
 範例：[`01_constructors.cpp`](01_constructors.cpp)
@@ -122,7 +128,7 @@ job(-1)
   caught: negative data
 ```
 
-你其實早就在用 RAII 了：`std::string`、`std::vector`、`std::ofstream` 都是靠 destructor 自動清理。
+標準函式庫到處都是 RAII：`std::string`、`std::vector`、`std::ofstream` 都是靠 destructor 自動清理。
 
 ## 常見錯誤
 
@@ -134,6 +140,79 @@ job(-1)
 | `int score_;` 沒有初始化就讀取 | 讀到不確定的值。C++ 不像 Java 會自動補 0，建議寫 `int score_ = 0;` |
 
 實務上請盡量少寫 `new` 和 `delete`，優先用 stack object、`std::vector` 和 smart pointer（[Ch8](../08-smart-pointer-composition/README.md)）。
+
+## 練習
+
+### 觀念題
+
+下面的程式會印出什麼？
+
+```cpp
+class Noisy {
+public:
+    explicit Noisy(char c) : c_(c) { std::cout << c_; }
+    ~Noisy() { std::cout << static_cast<char>(c_ - 'a' + 'A'); }
+private:
+    char c_;
+};
+
+int main() {
+    Noisy a('a');
+    {
+        Noisy b('b');
+        Noisy c('c');
+    }
+    Noisy d('d');
+}
+```
+
+<details>
+<summary>看答案</summary>
+
+```text
+abcCBdDA
+```
+
+小寫是建立，大寫是消失。離開內層 `{ }` 時，`c` 比 `b` 晚建立，所以先消失。`main` 結束時同理，先 `d` 後 `a`。
+
+</details>
+
+### 實作題
+
+輸出 HTML 時很容易忘記關閉 tag。寫一個 `HtmlTag` class，用 RAII 保證一定會關閉：建立時印出 `<name>`，消失時印出 `</name>`。
+
+想一想：這個 class 應該允許複製嗎？
+
+用這段程式測試：
+
+```cpp
+int main() {
+    HtmlTag list("ul");
+    {
+        HtmlTag item("li");
+        std::cout << "Coffee\n";
+    }
+    {
+        HtmlTag item("li");
+        std::cout << "Tea\n";
+    }
+}
+```
+
+預期結果：
+
+```text
+<ul>
+<li>
+Coffee
+</li>
+<li>
+Tea
+</li>
+</ul>
+```
+
+參考解答：[`02_html_tag.cpp`](../solutions/02_html_tag.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

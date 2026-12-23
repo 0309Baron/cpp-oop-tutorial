@@ -9,6 +9,12 @@ a.operator+(b)    // member function
 operator+(a, b)   // non-member function
 ```
 
+**讀完這一章，你能夠：**
+
+- 把 operator 寫成 member 或 non-member，並說出理由
+- 用 `+=` 實作 `+`
+- 讓自己的 class 可以用 `std::cout <<` 輸出
+
 ## 1. 完整範例：Fraction
 
 範例：[`01_fraction.cpp`](01_fraction.cpp)
@@ -45,7 +51,7 @@ Fraction operator+(Fraction lhs, const Fraction& rhs) { return lhs += rhs; }
 
 ### `operator<<`
 
-這是最常寫的一個，格式固定，記起來就好：
+這是最常寫的一個，格式固定，注意最後要回傳 `os`：
 
 ```cpp
 friend std::ostream& operator<<(std::ostream& os, const Fraction& f) {
@@ -89,7 +95,73 @@ passed: 3
 - 不要 overload `&&` 和 `||`，會失去 short-circuit 的特性。
 - 意義要符合直覺。如果讀的人需要猜 `a + b` 在做什麼，就改用有名字的 function。
 
-> C++20 起，只要寫一個 `operator<=>` 就能自動得到所有比較，`!=` 也會由 `==` 自動產生。這份教程使用 C++17，所以分開寫。
+> C++20 起，只要寫一個 `operator<=>` 就能自動得到所有比較，`!=` 也會由 `==` 自動產生。這份教材使用 C++17，所以分開寫。
+
+## 練習
+
+### 觀念題
+
+為什麼下面的程式編譯不過？要怎麼修改？
+
+```cpp
+class Money {
+public:
+    Money(int v) : v_(v) {}
+    Money operator+(const Money& rhs) const { return Money(v_ + rhs.v_); }
+private:
+    int v_;
+};
+
+int main() {
+    Money a(10);
+    Money b = a + 5;   // OK
+    Money c = 5 + a;   // compile error
+}
+```
+
+<details>
+<summary>看答案</summary>
+
+`+` 寫成 member 時，左邊必須是 `Money`。`a + 5` 可以把右邊的 `5` 轉成 `Money(5)`，但 `5 + a` 的左邊是 `int`，編譯器不會為了找 member function 去轉換它。
+
+改成 non-member（這裡用 `friend` 存取 `v_`），左右兩邊就都能轉換：
+
+```cpp
+friend Money operator+(const Money& a, const Money& b) { return Money(a.v_ + b.v_); }
+```
+
+</details>
+
+### 實作題
+
+寫一個二維向量 `Vec2`（`x`、`y` 都是 `int`），支援：
+
+- `a + b`
+- `a * 3` 和 `3 * a`
+- `a == b`
+- `std::cout << a`，格式為 `(1, 2)`
+
+用這段程式測試：
+
+```cpp
+int main() {
+    Vec2 a(1, 2);
+    Vec2 b(3, 4);
+    std::cout << a + b << "\n";
+    std::cout << a * 3 << " " << 3 * a << "\n";
+    std::cout << std::boolalpha << (a + a == 2 * a) << "\n";
+}
+```
+
+預期結果：
+
+```text
+(4, 6)
+(3, 6) (3, 6)
+true
+```
+
+參考解答：[`05_vec2.cpp`](../solutions/05_vec2.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

@@ -2,6 +2,13 @@
 
 **Inheritance** 讓 **derived class**（子類別）沿用 **base class**（父類別）的內容再擴充，表達的是 **is-a** 關係：Manager is an Employee。
 
+**讀完這一章，你能夠：**
+
+- 用 `public` inheritance 建立 is-a 關係
+- 在 derived class 呼叫 base class 的 constructor 和 function
+- 說明 name hiding 和 diamond problem
+- 判斷該用 inheritance 還是 composition
+
 ## 1. 基本語法
 
 範例：[`01_basic_inheritance.cpp`](01_basic_inheritance.cpp)
@@ -109,6 +116,79 @@ with virtual:    7 7
 - Square 是 Rectangle：數學上對，但如果 `Rectangle` 能單獨修改寬或高，`Square` 就會破壞預期，不適合繼承。
 
 只是想重用程式碼，不是使用 inheritance 的好理由。
+
+## 練習
+
+### 觀念題
+
+下面的程式會印出什麼？
+
+```cpp
+class Base {
+public:
+    Base() { std::cout << "1 "; }
+    ~Base() { std::cout << "2 "; }
+    void hello() const { std::cout << "Base "; }
+};
+
+class Derived : public Base {
+public:
+    Derived() { std::cout << "3 "; }
+    ~Derived() { std::cout << "4 "; }
+    void hello() const { std::cout << "Derived "; }
+};
+
+int main() {
+    Derived d;
+    Base& b = d;
+    d.hello();
+    b.hello();
+}
+```
+
+<details>
+<summary>看答案</summary>
+
+```text
+1 3 Derived Base 4 2
+```
+
+建立時先 base 後 derived，消失時相反。`hello()` 不是 `virtual`，所以呼叫哪一個版本取決於變數的型別：`b` 是 `Base&`，執行的就是 `Base` 的版本。下一章會說明怎麼改變這個行為。
+
+</details>
+
+### 實作題
+
+寫一個 `Vehicle`（名稱、時速），再寫一個繼承它的 `ElectricCar`（多一個續航里程）：
+
+- `Vehicle::hoursFor(km)`：行駛指定距離需要幾小時
+- `ElectricCar::canReach(km)`：充飽電能不能到
+- 兩者都有 `print()`，`ElectricCar` 的版本要重複利用 `Vehicle` 的版本
+
+用這段程式測試：
+
+```cpp
+int main() {
+    ElectricCar car("Volt", 100, 400);
+    car.print();
+    std::cout << "250 km takes " << car.hoursFor(250) << " hours\n";
+    std::cout << std::boolalpha;
+    std::cout << "reach 350 km: " << car.canReach(350) << "\n";
+    std::cout << "reach 500 km: " << car.canReach(500) << "\n";
+}
+```
+
+預期結果：
+
+```text
+Volt, 100 km/h
+  range 400 km
+250 km takes 2.5 hours
+reach 350 km: true
+reach 500 km: false
+```
+
+參考解答：[`06_vehicle.cpp`](../solutions/06_vehicle.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

@@ -2,6 +2,12 @@
 
 **Encapsulation** 是把 data 和規則包在一起，外界只能透過你定義的 interface 操作。重點不是「幫每個 member 寫 getter 和 setter」，而是**保護 invariant**，也就是 object 任何時候都必須成立的條件。
 
+**讀完這一章，你能夠：**
+
+- 找出 class 的 invariant，並用 private data 加檢查來保護
+- 正確使用 const member function
+- 判斷什麼時候適合用 `static` 和 `friend`
+
 ## 1. 保護 invariant
 
 範例：[`01_invariant.cpp`](01_invariant.cpp)
@@ -72,7 +78,7 @@ private:
 Order::totalCreated();
 ```
 
-C++17 之前沒有 `inline static`，必須在 `.cpp` 檔另外寫一行 `int Order::nextId_ = 1;`。看舊程式碼或考試時會遇到。
+C++17 之前沒有 `inline static`，必須在 `.cpp` 檔另外寫一行 `int Order::nextId_ = 1;`。舊的程式碼裡很常見。
 
 ## 4. `friend`
 
@@ -94,6 +100,82 @@ created: 2
 | getter 忘了加 `const` | 傳成 `const T&` 後就不能呼叫 |
 | getter 回傳非 const reference，例如 `int& balance()` | 外界可以寫 `acc.balance() = -1;`，等於把 `private` 打開 |
 | 在 static function 裡用非 static member | compile error，因為沒有 `this` |
+
+## 練習
+
+### 觀念題
+
+這個 class 有兩個設計問題，請找出來。
+
+```cpp
+class Thermometer {
+public:
+    double& celsius() { return celsius_; }
+    void set(double c) {
+        if (c >= -273.15) celsius_ = c;
+    }
+private:
+    double celsius_ = 0;
+};
+```
+
+<details>
+<summary>看答案</summary>
+
+1. `celsius()` 回傳非 const reference，外界可以寫 `t.celsius() = -999;`，完全繞過 `set` 的檢查。
+2. `celsius()` 沒有加 `const`，收到 `const Thermometer&` 的 function 不能讀取溫度。
+
+改成 `double celsius() const { return celsius_; }` 就能同時解決。
+
+另外可以討論：`set` 收到不合理的值時安靜地忽略，呼叫的人不會知道失敗了，改成 throw exception 會不會更好？
+
+</details>
+
+### 實作題
+
+寫一個 `GradeBook` class，記錄一門課的成績：
+
+- `add(score)`：分數必須在 0 到 100 之間，否則 throw `std::invalid_argument`
+- `average()`：回傳平均，沒有任何成績時 throw `std::logic_error`
+- `course()`：課程名稱
+- `GradeBook::count()`：總共建立過幾本
+
+並寫一個 `void report(const GradeBook& book)` 印出課程和平均。
+
+用這段程式測試：
+
+```cpp
+int main() {
+    GradeBook math("Math");
+    GradeBook art("Art");
+    math.add(80);
+    math.add(95);
+    report(math);
+
+    try {
+        math.add(120);
+    } catch (const std::invalid_argument& e) {
+        std::cout << "error: " << e.what() << "\n";
+    }
+    try {
+        report(art);
+    } catch (const std::logic_error& e) {
+        std::cout << "error: " << e.what() << "\n";
+    }
+    std::cout << "books: " << GradeBook::count() << "\n";
+}
+```
+
+預期結果：
+
+```text
+Math: 87.5
+error: score must be 0-100
+error: no scores yet
+books: 2
+```
+
+參考解答：[`03_grade_book.cpp`](../solutions/03_grade_book.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

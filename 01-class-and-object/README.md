@@ -2,6 +2,13 @@
 
 **Class** 是設計圖，**object** 是照著設計圖做出來的實體。Class 把 data（**data member**）和操作 data 的 function（**member function**）放在一起。
 
+**讀完這一章，你能夠：**
+
+- 說明 class 和 object 的差別
+- 用 `private` 和 `public` 保護 data
+- 分辨複製 object、reference 和 pointer 的行為
+- 把 class 拆成 header 和 source
+
 ## 1. 為什麼不用 struct 加一堆 function 就好？
 
 範例：[`01_first_class.cpp`](01_first_class.cpp)
@@ -132,6 +139,80 @@ g++ -std=c++17 main.cpp BankAccount.cpp -o app
 | 編譯時漏掉 `BankAccount.cpp` | `undefined reference to ...`，這是 linker error，不是語法錯誤 |
 | `Counter c = new Counter();`（Java 寫法） | compile error。直接寫 `Counter c;` 就好 |
 | `Counter c();` | 這會被當成 **function declaration**，不是建立 object。要寫 `Counter c;` 或 `Counter c{};` |
+
+## 練習
+
+### 觀念題
+
+下面的程式會印出什麼？先寫下答案，再編譯驗證。
+
+```cpp
+class Counter {
+public:
+    void add() { ++n_; }
+    int get() const { return n_; }
+private:
+    int n_ = 0;
+};
+
+void twice(Counter c) { c.add(); c.add(); }
+
+int main() {
+    Counter a;
+    Counter b = a;
+    Counter& r = a;
+    r.add();
+    twice(a);
+    b.add();
+    b.add();
+    std::cout << a.get() << " " << b.get() << " " << r.get() << "\n";
+}
+```
+
+<details>
+<summary>看答案</summary>
+
+```text
+1 2 1
+```
+
+`r` 是 `a` 的別名，所以 `r.add()` 改到 `a`。`twice` 用 pass by value，改的是副本。`b` 是獨立的 object，只被自己的 `add()` 影響。
+
+</details>
+
+### 實作題
+
+寫一個 `WaterBottle` class，建立時指定容量（ml），一開始是空的：
+
+- `fill(ml)`：加水，超過容量的部分會溢出
+- `drink(ml)`：喝水，回傳**實際**喝到的量（剩下的可能不夠）
+- `amount()`：目前的水量
+- 外界不能直接修改水量
+
+用這段程式測試：
+
+```cpp
+int main() {
+    WaterBottle bottle(500);
+    bottle.fill(300);
+    bottle.fill(400);
+    std::cout << "amount: " << bottle.amount() << "\n";
+    std::cout << "drank:  " << bottle.drink(200) << "\n";
+    std::cout << "drank:  " << bottle.drink(1000) << "\n";
+    std::cout << "amount: " << bottle.amount() << "\n";
+}
+```
+
+預期結果：
+
+```text
+amount: 500
+drank:  200
+drank:  300
+amount: 0
+```
+
+參考解答：[`01_water_bottle.cpp`](../solutions/01_water_bottle.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

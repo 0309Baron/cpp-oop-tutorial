@@ -1,5 +1,37 @@
 # C++ OOP Cheatsheet
 
+## 術語中英對照
+
+| 英文 | 中文 |
+|---|---|
+| class | 類別 |
+| object | 物件 |
+| data member | 資料成員 |
+| member function | 成員函式 |
+| constructor / destructor | 建構子 / 解構子 |
+| encapsulation | 封裝 |
+| inheritance | 繼承 |
+| polymorphism | 多型 |
+| abstraction | 抽象化 |
+| base class / derived class | 基底類別 / 衍生類別（父類別 / 子類別） |
+| pointer / reference | 指標 / 參考 |
+| shallow copy / deep copy | 淺層複製 / 深層複製 |
+| operator overloading | 運算子多載 |
+| overload / override | 多載 / 覆寫 |
+| virtual function | 虛擬函式 |
+| pure virtual function | 純虛擬函式 |
+| abstract class | 抽象類別 |
+| static / dynamic binding | 靜態 / 動態繫結 |
+| composition | 組合 |
+| ownership | 所有權 |
+| smart pointer | 智慧指標 |
+| template / instantiation | 樣板（模板）/ 實體化 |
+| invariant | 不變條件 |
+| undefined behavior | 未定義行為 |
+| memory leak | 記憶體洩漏 |
+| scope / lifetime | 作用域 / 生命週期 |
+| declaration / definition | 宣告 / 定義 |
+
 ## 標準 class 長相
 
 ```cpp

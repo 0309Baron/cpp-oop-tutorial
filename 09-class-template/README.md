@@ -1,6 +1,12 @@
 # Ch9 Class Template
 
-**Class template** 讓你把型別當成參數。你每天用的 `std::vector<int>` 就是一個 class template。
+**Class template** 讓你把型別當成參數。常用的 `std::vector<int>` 就是一個 class template。
+
+**讀完這一章，你能夠：**
+
+- 寫出 class template
+- 說明 template 的實作為什麼要放在 header
+- 比較 template 和 virtual function 的適用時機
 
 ## 1. 寫一個 `Stack<T>`
 
@@ -57,6 +63,62 @@ Beep
 | 執行成本 | 查 vtable | 無 |
 
 選擇原則：型別要到執行時才知道，或需要混在同一個 container，用 virtual function。編譯時就知道型別，用 template。
+
+## 練習
+
+### 觀念題
+
+`Stack<T>` 只要求 `T` 可以複製或移動。如果在裡面新增下面這個 function，`Stack<Shape>`（`Shape` 沒有 `operator<<`）還能使用嗎？
+
+```cpp
+void print() const {
+    for (const auto& x : data_) std::cout << x << " ";
+}
+```
+
+<details>
+<summary>看答案</summary>
+
+可以，只要不呼叫 `print()`。Class template 的 member function 用到時才會 instantiate，所以 `Stack<Shape>` 的 `push`、`pop` 都正常，呼叫 `print()` 時才會出現 compile error。
+
+這裡假設 `Shape` 是可以建立 object 的一般 class，不是 Ch7 的 abstract class。
+
+</details>
+
+### 實作題
+
+寫一個 `MinMax<T>`，記錄看過的最小值和最大值：
+
+- 建立時傳入第一個值
+- `add(value)`、`min()`、`max()`
+- 只能使用 `operator<` 比較
+
+想一想：它能不能用在 Ch5 的 `Fraction`？需要 `Fraction` 提供什麼？
+
+用這段程式測試：
+
+```cpp
+int main() {
+    MinMax<int> numbers(5);
+    numbers.add(9);
+    numbers.add(-2);
+    std::cout << numbers.min() << " " << numbers.max() << "\n";
+
+    MinMax<std::string> words("mango");
+    words.add("apple");
+    words.add("peach");
+    std::cout << words.min() << " " << words.max() << "\n";
+}
+```
+
+預期結果：
+
+```text
+-2 9
+apple peach
+```
+
+參考解答：[`09_min_max.cpp`](../solutions/09_min_max.cpp)。做法不只一種，結果正確、data 有保護好就可以。
 
 ---
 

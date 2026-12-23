@@ -1,8 +1,8 @@
-# C++ OOP 教程
+# C++ OOP 教材
 
-從 class 到 polymorphism，用可以直接執行的範例學 C++ 物件導向。
+一份循序漸進的 C++ 物件導向教材，從 class 到 polymorphism。每章都有講解、可以直接執行的範例，以及附解答的練習題。
 
-說明用中文，專有名詞保留英文，方便銜接英文課本和考試。
+說明用中文，專有名詞保留英文，中文對照請看[術語表](CHEATSHEET.md#術語中英對照)。
 
 ## 怎麼使用這個 repo
 
@@ -49,7 +49,7 @@ withdraw(1000) rejected
 Bob: 150
 ```
 
-想跑其他範例，換掉 `.cpp` 的路徑就好。只有兩個地方是多個檔案組成一個程式，要一起編譯：
+想跑其他範例，換掉 `.cpp` 的路徑就好。講解範例中，只有兩個程式由多個檔案組成，要一起編譯：
 
 ```bash
 g++ -std=c++17 01-class-and-object/split/main.cpp 01-class-and-object/split/BankAccount.cpp -o demo
@@ -59,7 +59,7 @@ g++ -std=c++17 10-final-project/main.cpp 10-final-project/Asset.cpp 10-final-pro
 有 `make` 的話，可以一次跑完全部：
 
 ```bash
-make run      # 編譯並依序執行所有範例
+make run      # 編譯並依序執行所有範例和練習解答
 make clean    # 刪除編譯結果
 ```
 
@@ -72,22 +72,25 @@ make clean    # 刪除編譯結果
 - `README.md`：講解，在 GitHub 上點進資料夾就會直接顯示
 - `01_xxx.cpp`、`02_xxx.cpp`：講解裡用到的完整範例
 
+練習題在每章最後，實作題的參考解答統一放在 [`solutions/`](solutions)。
+
 建議的步驟：
 
 1. 讀該章的 `README.md`
 2. 編譯並執行對應的 `.cpp`，和講解裡的結果對照
 3. 打開 `.cpp`，如果有標著 `// compile error` 的程式碼，取消註解再編譯，看編譯器會說什麼
-4. 忘記語法時，查 [Cheatsheet](CHEATSHEET.md)
+4. 做該章最後的練習，寫完再看解答
+5. 忘記語法時，查 [Cheatsheet](CHEATSHEET.md)
 
 依你的情況選擇路線：
 
 | 情況 | 讀哪些 |
 |---|---|
-| 從頭學 | Ch1 → Ch10 照順序 |
-| 時間不多 | Ch1、2、3、6、7，這是 OOP 的主幹 |
-| 考前複習 | [Cheatsheet](CHEATSHEET.md)，再看 Ch1、2、3、7、8 最後的「常見錯誤」 |
+| 第一次學 OOP | Ch1 → Ch10 照順序 |
+| 想先掌握核心 | Ch1、2、3、6、7，其餘之後再補 |
+| 已經會 Java 或 Python 的 OOP | 重點放在差異最大的 Ch1 第 2 節、Ch2、Ch4、Ch7、Ch8 |
 
-Ch4 最難，第一次讀只要記住 Rule of Zero 就可以往下走。
+Ch4 最難，第一次讀只要理解 Rule of Zero 就可以往下走，之後再回來看細節。
 
 ## 目錄
 
@@ -103,13 +106,13 @@ Ch4 最難，第一次讀只要記住 Rule of Zero 就可以往下走。
 | [Ch8 Smart Pointer 與 Composition](08-smart-pointer-composition/README.md) | `unique_ptr`、`shared_ptr`、`weak_ptr`、Strategy pattern |
 | [Ch9 Class Template](09-class-template/README.md) | `Stack<T>`、static polymorphism |
 | [Ch10 Final Project](10-final-project/README.md) | 投資組合系統，整合所有觀念 |
-| [Cheatsheet](CHEATSHEET.md) | 語法範本、C++ / Java / Python 對照、常見錯誤訊息 |
+| [Cheatsheet](CHEATSHEET.md) | 術語中英對照、語法範本、C++ / Java / Python 對照、常見錯誤訊息 |
 
 ## 適合誰
 
 已經會 C++ 的基本語法：變數、迴圈、function、`string`、array、pointer。
 
-學過 Java 或 Python 會更輕鬆，教程隨時會對照，特別標出「看起來一樣，其實不同」的地方。
+不需要先學過其他語言的 OOP。如果學過 Java 或 Python，文中會標出「看起來一樣，其實不同」的地方；沒學過的話，跳過這些對照不影響理解。
 
 ## 四個核心觀念
 
